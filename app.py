@@ -1,3 +1,4 @@
+# KR2: Dzhumagulov
 import os
 import socket
 
