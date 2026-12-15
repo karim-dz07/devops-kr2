@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    image: kr2-app:1.0
+    environment:
+      REDIS_HOST: redis
+      STUDENT: Dzhumagulov
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is not set}
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [backend]
+    ports:
+      - "127.0.0.1:8001:8001"
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is not set}
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is not set}"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -qx PONG"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+    networks: [backend]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+networks:
+  backend:
+volumes:
+  redis_data:
